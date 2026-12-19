@@ -13,14 +13,11 @@ VARIANTS = {
     "c": {"click": "packed_ice", "click_mh": "ice", "drag": "end_stone", "drag_mh": "sandstone", "flick": "netherrack", "flick_mh": "redstone_block"},
 }
 DIMS = {"click": (998, 100), "click_mh": (1148, 250), "drag": (948, 50), "drag_mh": (1098, 200), "flick": (998, 172), "flick_mh": (1148, 322)}
-CRACK = Image.open(SRC + "/destroy_stage_4.png").convert("RGBA")
-
 def load_block(name):
     img = Image.open(f"{SRC}/{name}.png").convert("RGBA")
     assert img.size == (16, 16), f"{name}: expected 16x16 got {img.size}"
-    cracked = Image.alpha_composite(img, CRACK)
-    r, g, b, a = cracked.split()
-    return Image.merge("RGBA", (r, g, b, Image.new("L", cracked.size, 255)))
+    r, g, b, a = img.split()
+    return Image.merge("RGBA", (r, g, b, Image.new("L", img.size, 255)))
 
 def main():
     for var, mapping in VARIANTS.items():

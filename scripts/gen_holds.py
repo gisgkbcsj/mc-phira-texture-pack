@@ -19,10 +19,8 @@ def main():
         canvas = Image.new("RGBA", (512, 3072), (0, 0, 0, 0))
         for row, texname in enumerate(rows):
             base = Image.open(f"{SRC}/{texname}.png").convert("RGBA").resize((512, 512), Image.NEAREST)
-            crack = Image.open(f"{SRC}/destroy_stage_{STAGES[row]}.png").convert("RGBA").resize((512, 512), Image.NEAREST)
-            comp = Image.alpha_composite(base, crack)
-            cr, cg, cb, ca = comp.split()
-            comp = Image.merge("RGBA", (cr, cg, cb, Image.new("L", comp.size, 255)))
+            cr, cg, cb, ca = base.split()
+            comp = Image.merge("RGBA", (cr, cg, cb, Image.new("L", base.size, 255)))
             canvas.paste(comp, (0, row * 512))
         od = f"{OUT}/{var}"
         os.makedirs(od, exist_ok=True)

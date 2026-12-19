@@ -69,16 +69,16 @@ hold_mh：与同变体 hold 完全相同的内容，再在四周画 8px 米白 `
 
 ### 4.2 hold（2 张/变体）
 1. 画布 512×3072 RGBA。
-2. 对 row=0..5：取对应方块 16×16 PNG，Image.NEAREST 放大到 512×512，粘贴到 (0, row*512)。
-3. 裂纹叠加：row0 叠 destroy_stage_3.png；row1..4 叠 destroy_stage_5.png；row5 叠 destroy_stage_8.png。裂纹图同样 NEAREST 放大到 512×512 并用 alpha_composite 合成（先把裂纹 RGBA 化，确保尺寸一致）。
-4. 保存 `build/tex/<variant>/hold.png`。
-5. hold_mh.png：复制上述结果，再画 `#FFF4D6` 实心 8px 边框（左、右各 x<8 / x>=504；上、下各 y<8 / y>=3064）。
+2. 对 row=0..5：取对应方块 16×16 PNG，Image.NEAREST 放大到 512×512（保持完整方块，不叠加裂纹；alpha 强制 255），粘贴到 (0, row*512)。
+3. 保存 `build/tex/<variant>/hold.png`。
+4. hold_mh.png：复制上述结果，再画 `#FFF4D6` 实心 8px 边框（左、右各 x<8 / x>=504；上、下各 y<8 / y>=3064）。
 
-### 4.3 hit_fx.png（共用 1 张）
+### 4.3 hit_fx.png（共用 1 张；Minecraft 同款方块纹理碎片粒子）
 1. 画布 640×640 RGBA，4 列 × 4 行，每帧 160×160；帧索引 frame = row*4 + col（row-major）。
-2. 帧 0..7：依次使用 destroy_stage_0,1,2,3,4,5,7,9（共 8 个），NEAREST 放大到 144×144，居中贴到 (col*160+8, row*160+8)，alpha_composite。
-3. 帧 8..15：像素碎块爆散。固定随机种子 `random.Random(20261219)`。预生成 16 个粒子：角度 = 2π*i/16 + rng.uniform(-0.15,0.15)；初距 r0 = rng.uniform(4,14)；末距 r1 = rng.uniform(46,70)；尺寸 s0 = rng.randint(16,28)；颜色从调色板循环取 `[#A8E0FF, #6FA8FF, #E8D7A8, #F0DFAF, #B3261E, #6E2A2A, #F2F6FA]`（每个粒子一种）。t = (frame-8)/7（帧 8 为 0，帧 15 为 1）；中心 cx=col*160+80, cy=row*160+80；粒子位置 = (cx + cos(angle)*(r0+(r1-r0)*t), cy + sin(angle)*(r0+(r1-r0)*t))；粒子边长 = round(s0*(1-0.65*t))；alpha = round(255*(1-t)**1.2) 但最小 24；画实心矩形 `(px-size/2, py-size/2)`，用 ImageDraw.rectangle。
-4. 保存 `build/tex/hit_fx.png`。
+2. 16 个粒子，固定随机种子 `random.Random(20261219)`；纹理依次循环取原版 16×16 方块图 ice, blue_ice, packed_ice, snow, sand, sandstone, end_stone, redstone_block, netherrack；每个粒子从 16×16 贴图随机裁 4×4 texel 碎片（不重绘、不换色）。
+3. 运动：角度 = 2π*i/16 + rng.uniform(-0.25,0.25)，速度 rng.uniform(40,95) px/s，外加向上初速 rng.uniform(10,40) px/s，重力 320 px/s²；初距中心 2–10 px；初始尺寸 20–30 px，随时间缩到 65%；固定旋转角 -30/-15/0/15/30/45；帧 0..15 对应 t=0..0.45s；p=t/0.45，p<0.6 时 alpha=255，之后线性淡出到最小 24；NEAREST 放大/旋转后粘贴。
+4. 表现：短键命中播一次（被挖掉那一刻的粒子）；长按期间引擎每 0.15s 在判定线播一次（持续被挖掉的粒子）；方块贴图保持完整、不含裂纹。
+5. 保存 `build/tex/hit_fx.png`。
 
 ### 4.4 info.yml（每变体）
 ```yaml

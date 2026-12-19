@@ -21,13 +21,13 @@
 - 9 张贴图：`click` / `click_mh` / `drag` / `drag_mh` / `flick` / `flick_mh` / `hold` / `hold_mh` / `hit_fx`。
 - 3 个音效：`click.ogg`（tap 与 hold 共用，原版 hit 受击 + break 破坏组合短音）、`drag.ogg`（对应方块破坏音）、`flick.ogg`（对应方块破坏音）。
 - `_mh` 贴图只在 Phira 设置开启「多押提示」且该音符是多押时显示（会放大并带米白描边）。
-- 命中特效 `hit_fx.png` 是 4×4=16 帧的方块直接碎裂粒子动画（没有裂纹帧）；长键/音符上的静态裂纹用来表现「正在被挖掘」。
+- 命中特效 `hit_fx.png` 是 4×4=16 帧的 Minecraft 同款碎裂粒子动画：用原版方块贴图的 4×4 texel 碎片飞散、下坠、淡出；音符和长键贴图都是完整方块，不叠加裂纹。
 
 ## 限制（Phira 资源包格式决定，改不了）
 - Phira 资源包只能替换音符贴图、打击特效和 click/drag/flick/ending 四个音效，**不能改 UI、背景、判定线、字体、重开倒计时/复活图腾动画**。
 - 每类短键只有一张固定贴图，**不能每次随机方块**；`_mh` 只在多押提示时替换。长键可以沿长度循环平铺多种方块，看起来像随机堆叠，但同一贴图每次相同。
-- **Hold 与 Click 共用 `click.ogg`，只播一次且不能循环**；无法做到长按=挖掘中、点按=破坏瞬间两段独立音频。本包用 hit+break 组合短音近似，长按的挖掘感主要由裂纹贴图与碎裂特效补足。
-- **粒子行为**：短键命中播放一次 `hit_fx`（被挖掉那一刻的碎裂粒子）；长按期间 Phira 引擎每 0.15 秒在判定线播放一次 `hit_fx`（挖掘过程中的碎裂粒子）。
+- **Hold 与 Click 共用 `click.ogg`，只播一次且不能循环**；无法做到长按=挖掘中、点按=破坏瞬间两段独立音频。本包用 hit+break 组合短音近似，长按的挖掘感主要由长按期间持续播放的碎裂粒子补足。
+- **粒子行为**：短键命中播放一次 `hit_fx`（被挖掉那一刻的 Minecraft 同款碎片粒子）；长按期间 Phira 引擎每 0.15 秒在判定线播放一次 `hit_fx`（持续被挖掉的粒子），长键方块保持完整。
 - **假键（fake note）与普通蓝键共用同一张贴图**；“裂成两半”等假键效果是谱面作者用谱面事件/假长条实现的，材质包无法只针对假键替换（要改需改谱面或 Phira 客户端）。
 - 未包含 `ending.ogg`，沿用 Phira 自带结算音效。
 
@@ -50,4 +50,4 @@ python3 scripts/validate_pack.py | tee dist/validation-report.md
 
 ## 链接
 - 仓库：https://github.com/gisgkbcsj/mc-phira-texture-pack
-- Release：https://github.com/gisgkbcsj/mc-phira-texture-pack/releases/tag/v1.0.0
+- Release：https://github.com/gisgkbcsj/mc-phira-texture-pack/releases/tag/v1.0.1
